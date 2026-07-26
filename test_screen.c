@@ -22,18 +22,40 @@ static int read_toggle_flag(void)
     return flag;
 }
 
+static void set_sat_pair(uint8_t ctrl_id, uint8_t x, uint8_t y)
+{
+    char buf[8];
+    sprintf(buf, "%u/%u", (unsigned)x, (unsigned)y);
+    printf("  %s\n", buf);
+    set_text(ctrl_id, buf);
+}
+
 static void test_all(void)
 {
-    printf("\n== 1. 四大系统数量（验证显示更新）==\n");
-    set_text(GPS_TEXT, "1/2");
-    set_text(BDS_TEXT, "3/4");
-    set_text(GLO_TEXT, "5/6");
-    set_text(GAL_TEXT, "7/8");
+    printf("\n== 1. 四大系统数量（随机 XX/YY，XX>=YY）==\n");
+    {
+        uint8_t gps_x = rand() % 100, gps_y = rand() % (gps_x + 1);
+        uint8_t bds_x = rand() % 100, bds_y = rand() % (bds_x + 1);
+        uint8_t glo_x = rand() % 100, glo_y = rand() % (glo_x + 1);
+        uint8_t gal_x = rand() % 100, gal_y = rand() % (gal_x + 1);
+        printf("  GPS ");  set_sat_pair(GPS_TEXT,  gps_x, gps_y);
+        printf("  BDS ");  set_sat_pair(BDS_TEXT,  bds_x, bds_y);
+        printf("  GLO ");  set_sat_pair(GLO_TEXT,  glo_x, glo_y);
+        printf("  GAL ");  set_sat_pair(GAL_TEXT,  gal_x, gal_y);
+    }
     usleep(200000);
 
-    printf("\n== 2. 总星数 / 使用星数 ==\n");
-    set_text(SAT_TOTAL_COUNT, "31");
-    set_text(SAT_USED_COUNT, "24");
+    printf("\n== 2. 总星数/使用星数（随机，使用≤总星）==\n");
+    {
+        uint8_t total = rand() % 100;
+        uint8_t used  = rand() % (total + 1);
+        char buf[4];
+        sprintf(buf, "%u", (unsigned)total);
+        set_text(SAT_TOTAL_COUNT, buf);
+        sprintf(buf, "%u", (unsigned)used);
+        set_text(SAT_USED_COUNT, buf);
+        printf("  总星 %u  使用 %u\n", (unsigned)total, (unsigned)used);
+    }
     usleep(200000);
 
     printf("\n== 3. 状态 + 图标同步（每次执行取反）==\n");
@@ -84,6 +106,7 @@ int main(int argc, char **argv)
     uint32_t baud = (argc > 2) ? (uint32_t)atoi(argv[2]) : 9600;
 
     signal(SIGINT, sig_handler);
+    srand((unsigned)time(NULL));
 
     if (uart_port_open(dev, baud) < 0)
     {
