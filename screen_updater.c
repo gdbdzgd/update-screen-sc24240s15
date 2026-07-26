@@ -41,7 +41,12 @@ static int is_chrony_locked(void)
         last = s;
         s = NULL;
     }
-    return (last && strcmp(last, "Normal") == 0);
+    if (!last) return 0;
+    /* 去掉末尾换行符 */
+    size_t len = strlen(last);
+    while (len > 0 && (last[len-1] == '\n' || last[len-1] == '\r'))
+        last[--len] = '\0';
+    return (strcmp(last, "Normal") == 0);
 }
 
 /* ── 更新四大卫星系统数量 ── */
@@ -167,7 +172,7 @@ int main(int argc, char **argv)
         else
         {
             set_text(SAT_STATUS_TEXT, "\xCE\xB4\xCB\xF8\xB6\xA8");  /* 未锁定 */
-            set_color(SAT_STATUS_TEXT, COLOR_YELLOW);
+            set_color(SAT_STATUS_TEXT, COLOR_RED);
             set_sat_icon(1);
         }
     }
@@ -212,7 +217,7 @@ int main(int argc, char **argv)
             else
             {
                 set_text(SAT_STATUS_TEXT, "\xCE\xB4\xCB\xF8\xB6\xA8");  /* 未锁定 */
-                set_color(SAT_STATUS_TEXT, COLOR_YELLOW);
+                set_color(SAT_STATUS_TEXT, COLOR_RED);
                 set_sat_icon(1);
             }
             update_rtc();
