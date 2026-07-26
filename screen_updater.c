@@ -101,7 +101,7 @@ static void update_status(const struct gps_data_t *gpsdata)
     }
     else if (gps_locked && !time_locked)
     {
-        set_text(SAT_STATUS_TEXT, "TIME?");
+        set_text(SAT_STATUS_TEXT, "\xCE\xB4\xCB\xF8\xB6\xA8");  /* 未锁定 */
         set_color(SAT_STATUS_TEXT, COLOR_YELLOW);
         set_sat_icon(1);  /* 红色 */
     }
@@ -166,7 +166,7 @@ int main(int argc, char **argv)
         }
         else
         {
-            set_text(SAT_STATUS_TEXT, "TIME?");
+            set_text(SAT_STATUS_TEXT, "\xCE\xB4\xCB\xF8\xB6\xA8");  /* 未锁定 */
             set_color(SAT_STATUS_TEXT, COLOR_YELLOW);
             set_sat_icon(1);
         }
@@ -211,7 +211,7 @@ int main(int argc, char **argv)
             }
             else
             {
-                set_text(SAT_STATUS_TEXT, "TIME?");
+                set_text(SAT_STATUS_TEXT, "\xCE\xB4\xCB\xF8\xB6\xA8");  /* 未锁定 */
                 set_color(SAT_STATUS_TEXT, COLOR_YELLOW);
                 set_sat_icon(1);
             }
